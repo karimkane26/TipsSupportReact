@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support JavaScript & React — MR Kane</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0f;
+  --bg2: #141416;
+  --bg3: #1c1c1f;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8e6e0;
+  --muted: #8a8880;
+  --accent: #e8a84c;
+  --accent2: #f0c87a;
+  --green: #6fcf97;
+  --blue: #60a5fa;
+  --red: #f87171;
+  --purple: #c084fc;
+  --teal: #2dd4bf;
+  --code-bg: #111113;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.page-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 39px,
+    rgba(232,168,76,0.04) 40px
+  );
+  pointer-events: none;
+}
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3.5rem 2rem 3rem;
+  position: relative;
+}
+.header-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.header-eyebrow::before {
+  content: '';
+  display: inline-block; width: 24px; height: 1px;
+  background: var(--accent);
+}
+.page-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+.page-title span { color: var(--accent); }
+.header-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1.5rem;
+}
+.header-meta span::before { content: '// '; }
+
+/* ── TOC ── */
+.toc-bar {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.toc-inner {
+  max-width: 900px; margin: 0 auto;
+  padding: 0 2rem;
+  display: flex; gap: 0; overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc-inner::-webkit-scrollbar { display: none; }
+.toc-btn {
+  padding: 14px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  text-decoration: none;
+}
+.toc-btn:hover { color: var(--text); }
+.toc-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── MAIN LAYOUT ── */
+.main { max-width: 900px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+/* ── SECTIONS ── */
+.chapter {
+  padding: 4rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.5s forwards;
+}
+.chapter:nth-child(1) { animation-delay: 0.05s; }
+.chapter:nth-child(2) { animation-delay: 0.1s; }
+.chapter:nth-child(3) { animation-delay: 0.15s; }
+.chapter:nth-child(4) { animation-delay: 0.2s; }
+.chapter:nth-child(5) { animation-delay: 0.25s; }
+.chapter:nth-child(6) { animation-delay: 0.3s; }
+.chapter:nth-child(7) { animation-delay: 0.35s; }
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chapter-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.chapter-title {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.chapter-title code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  color: var(--accent2);
+}
+.chapter-intro {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 680px;
+  margin-bottom: 2rem;
+  line-height: 1.8;
+}
+.chapter-intro strong { color: var(--text); font-weight: 500; }
+
+/* ── CALLOUT ── */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  font-size: 13.5px;
+  line-height: 1.7;
+  margin: 1.25rem 0;
+  display: flex; gap: 12px;
+}
+.callout-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+.callout.warn { background: rgba(232,168,76,0.08); border-left: 3px solid var(--accent); color: #c9a05a; }
+.callout.info { background: rgba(96,165,250,0.08); border-left: 3px solid var(--blue); color: #7bb8f5; }
+.callout.tip  { background: rgba(111,207,151,0.08); border-left: 3px solid var(--green); color: #6fcf97; }
+.callout.kane { background: rgba(192,132,252,0.08); border-left: 3px solid var(--purple); color: #c084fc; }
+
+/* ── CODE BLOCKS ── */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-x: auto;
+  margin: 1rem 0;
+  position: relative;
+}
+.pre-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  position: absolute;
+  top: 0.75rem; right: 1rem;
+}
+.kw { color: #c084fc; }
+.fn { color: #6fcf97; }
+.str { color: #f9a825; }
+.cm { color: #4a4a52; font-style: italic; }
+.num { color: #60a5fa; }
+.tag { color: #f87171; }
+.op { color: var(--teal); }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent2);
+}
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex; gap: 0; align-items: stretch;
+  margin: 1.25rem 0; flex-wrap: wrap;
+}
+.flow-box {
+  padding: 0.75rem 1.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  line-height: 1.4;
+}
+.flow-box:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.flow-box:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.flow-box.input { background: rgba(96,165,250,0.1); border-color: rgba(96,165,250,0.3); color: var(--blue); }
+.flow-box.fn { background: rgba(192,132,252,0.1); border-color: rgba(192,132,252,0.3); color: var(--purple); }
+.flow-box.output { background: rgba(111,207,151,0.1); border-color: rgba(111,207,151,0.3); color: var(--green); }
+.flow-arrow {
+  display: flex; align-items: center;
+  padding: 0 8px; color: var(--muted); font-size: 14px;
+  background: var(--bg3); border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2);
+}
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.card-title { font-size: 13px; font-weight: 500; color: var(--accent2); margin-bottom: 0.6rem; font-family: 'JetBrains Mono', monospace; }
+.card p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+.card li { font-size: 13.5px; color: var(--muted); line-height: 1.8; list-style: none; padding-left: 1rem; position: relative; }
+.card li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 11px; top: 3px; }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 13.5px; }
+th {
+  text-align: left; padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.08em;
+  color: var(--muted); font-weight: 500;
+  border-bottom: 1px solid var(--border2);
+  text-transform: uppercase;
+}
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+td:first-child { color: var(--accent2); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── SECTION DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+/* ── STEP LIST ── */
+.steps { margin: 1rem 0; }
+.step { display: flex; gap: 14px; margin-bottom: 1.25rem; }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(232,168,76,0.12); border: 1px solid rgba(232,168,76,0.3);
+  color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-body { font-size: 14px; color: var(--muted); line-height: 1.75; }
+.step-body strong { color: var(--text); font-weight: 500; }
+
+/* ── TREE ── */
+.tree {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 2.2;
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem;
+  margin: 1rem 0;
+}
+.tree .node-app { color: var(--purple); }
+.tree .node-mid { color: var(--blue); }
+.tree .node-leaf { color: var(--accent2); }
+.tree .line { color: #333; }
+.tree .note { color: var(--muted); font-size: 11px; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 4px; font-size: 11px; font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em; margin: 0 2px;
+}
+.b-green { background: rgba(111,207,151,0.15); color: var(--green); }
+.b-red   { background: rgba(248,113,113,0.15); color: var(--red); }
+.b-blue  { background: rgba(96,165,250,0.15);  color: var(--blue); }
+.b-amber { background: rgba(232,168,76,0.15);  color: var(--accent2); }
+.b-purple{ background: rgba(192,132,252,0.15); color: var(--purple); }
+
+/* ── DEMO BOX ── */
+.demo {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+.demo-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem; align-items: center; }
+.demo input, .demo select {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text);
+  padding: 7px 12px; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; outline: none; flex: 1; min-width: 100px;
+}
+.demo input:focus, .demo select:focus { border-color: var(--accent); }
+.demo button {
+  background: rgba(232,168,76,0.12); border: 1px solid rgba(232,168,76,0.3);
+  color: var(--accent); padding: 7px 16px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  cursor: pointer; white-space: nowrap; transition: background 0.15s;
+}
+.demo button:hover { background: rgba(232,168,76,0.2); }
+.demo-result {
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+  color: var(--green); min-height: 38px; white-space: pre-wrap; line-height: 1.6;
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 3rem 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer strong { color: var(--accent); }
+
+/* ── LABEL ── */
+.label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase;
+  margin: 1.5rem 0 0.5rem;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<header class="page-header">
+  <div class="header-inner">
+    <div class="header-eyebrow">Support de cours — JavaScript & React</div>
+    <h1 class="page-title">Maîtriser <span>map, reduce</span>,<br>React & localStorage</h1>
+    <div class="header-meta">
+      <span>Cours de MR Kane</span>
+      <span>7 chapitres</span>
+      <span>Exemples interactifs inclus</span>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<nav class="toc-bar">
+  <div class="toc-inner">
+    <a class="toc-btn active" href="#map">01 — map()</a>
+    <a class="toc-btn" href="#reduce">02 — reduce()</a>
+    <a class="toc-btn" href="#filter">03 — filter &amp; find</a>
+    <a class="toc-btn" href="#props">04 — Props</a>
+    <a class="toc-btn" href="#state">05 — State</a>
+    <a class="toc-btn" href="#context">06 — Context</a>
+    <a class="toc-btn" href="#localstorage">07 — localStorage</a>
+  </div>
+</nav>
+
+<!-- ════════════════════ MAIN ════════════════════ -->
+<main class="main">
+
+<!-- ══ CHAPITRE 1 — MAP ══ -->
+<section class="chapter" id="map">
+  <div class="chapter-num">CHAPITRE 01</div>
+  <h2 class="chapter-title"><code>map()</code> — Transformer un tableau</h2>
+  <p class="chapter-intro">
+    Comme l'explique <strong>MR Kane</strong> en cours : <em>« map() est votre couteau suisse de la transformation. Il prend chaque élément, lui applique une règle, et vous rend un tableau tout neuf — jamais l'original. »</em>
+  </p>
+
+  <div class="callout kane">
+    <span class="callout-icon">◆</span>
+    <div><strong>Note de MR Kane :</strong> La règle numéro 1 de map() — le tableau de sortie a <em>toujours</em> la même longueur que le tableau d'entrée. Si tu veux filtrer, c'est filter() qu'il faut utiliser, pas map().</div>
+  </div>
+
+  <div class="label">Visualisation du flux</div>
+  <div class="flow">
+    <div class="flow-box input">[1, 2, 3, 4]</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fn">x ⟹ x * 2</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box output">[2, 4, 6, 8]</div>
+  </div>
+
+  <div class="label">Syntaxe complète</div>
+  <pre><span class="pre-label">javascript</span><span class="cm">// Syntaxe de base</span>
+<span class="kw">const</span> résultat = tableau.<span class="fn">map</span>((<span class="op">valeur</span>, <span class="op">index</span>, <span class="op">tableauEntier</span>) => {
+  <span class="kw">return</span> <span class="cm">/* nouvelle valeur */</span>;
+});
+
+<span class="cm">// ── Exemples simples ──</span>
+<span class="kw">const</span> nombres = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>];
+
+<span class="kw">const</span> doubles   = nombres.<span class="fn">map</span>(n => n * <span class="num">2</span>);          <span class="cm">// [2, 4, 6, 8]</span>
+<span class="kw">const</span> carrés    = nombres.<span class="fn">map</span>(n => n ** <span class="num">2</span>);          <span class="cm">// [1, 4, 9, 16]</span>
+<span class="kw">const</span> strings   = nombres.<span class="fn">map</span>(n => <span class="str">`numéro ${n}`</span>);  <span class="cm">// ["numéro 1", ...]</span>
+<span class="kw">const</span> avecIndex = nombres.<span class="fn">map</span>((n, i) => <span class="str">`[${i}]=${n}`</span>);
+
+<span class="cm">// ── Avec des objets ──</span>
+<span class="kw">const</span> étudiants = [
+  { nom: <span class="str">"Alice"</span>,  note: <span class="num">14</span> },
+  { nom: <span class="str">"Bruno"</span>,  note: <span class="num">17</span> },
+  { nom: <span class="str">"Chloé"</span>,  note: <span class="num">11</span> },
+];
+
+<span class="kw">const</span> noms    = étudiants.<span class="fn">map</span>(e => e.nom);
+<span class="cm">// → ["Alice", "Bruno", "Chloé"]</span>
+
+<span class="kw">const</span> résumés = étudiants.<span class="fn">map</span>(e => ({
+  ...e,
+  mention: e.note >= <span class="num">16</span> ? <span class="str">"TB"</span> : e.note >= <span class="num">12</span> ? <span class="str">"B"</span> : <span class="str">"AB"</span>
+}));
+<span class="cm">// → [{ nom:"Alice", note:14, mention:"B" }, ...]</span></pre>
+
+  <div class="label">En React — afficher une liste</div>
+  <pre><span class="pre-label">react / jsx</span><span class="cm">// MR Kane insiste : toujours ajouter la prop key !</span>
+<span class="kw">function</span> <span class="fn">ListeÉtudiants</span>({ étudiants }) {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;ul&gt;</span>
+      {étudiants.<span class="fn">map</span>(étudiant => (
+        <span class="tag">&lt;li</span> key={étudiant.nom}<span class="tag">&gt;</span>
+          {étudiant.nom} — {étudiant.note}<span class="str">/20</span>
+        <span class="tag">&lt;/li&gt;</span>
+      ))}
+    <span class="tag">&lt;/ul&gt;</span>
+  );
+}</pre>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>Sans la prop <code>key</code> dans les listes React, vous aurez des avertissements dans la console et des bugs de rendu subtils. Utilisez toujours un identifiant unique (id, nom) — jamais l'index si la liste peut être réordonnée.</div>
+  </div>
+
+  <div class="label">Démo interactive</div>
+  <div class="demo">
+    <div class="demo-row">
+      <input id="m-input" value="3, 6, 9, 12, 15" placeholder="nombres séparés par virgule">
+      <select id="m-op">
+        <option value="x2">× 2</option>
+        <option value="sq">x²</option>
+        <option value="half">÷ 2</option>
+        <option value="plus5">+ 5</option>
+        <option value="str">→ string</option>
+      </select>
+      <button onclick="runMap()">Exécuter →</button>
+    </div>
+    <div class="demo-result" id="m-res">En attente d'exécution...</div>
+  </div>
+</section>
+
+<!-- ══ CHAPITRE 2 — REDUCE ══ -->
+<section class="chapter" id="reduce">
+  <div class="chapter-num">CHAPITRE 02</div>
+  <h2 class="chapter-title"><code>reduce()</code> — Accumuler vers une valeur</h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> décrit reduce() ainsi : <em>« Imaginez un comptable qui parcourt chaque ligne d'un relevé bancaire et tient un total courant. C'est exactement ce que fait reduce() — il accumule, transforme, condense. »</em>
+  </p>
+
+  <div class="flow">
+    <div class="flow-box input">[1, 2, 3, 4]</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fn">acc + val</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box output" style="color:var(--accent2);">10</div>
+  </div>
+
+  <div class="label">Signature et paramètres</div>
+  <pre><span class="pre-label">javascript</span><span class="cm">// tableau.reduce(callback, valeurInitiale)</span>
+<span class="cm">// callback reçoit : (accumulateur, valeurCourante, index, tableau)</span>
+
+<span class="kw">const</span> total = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>].<span class="fn">reduce</span>((<span class="op">acc</span>, <span class="op">val</span>) => acc + val, <span class="num">0</span>);
+<span class="cm">// → 10</span></pre>
+
+  <div class="label">Progression de l'accumulateur — étape par étape</div>
+  <div id="reduce-viz" style="margin:0.75rem 0;"></div>
+
+  <div class="label">Cas d'usage avancés</div>
+  <pre><span class="pre-label">javascript</span><span class="cm">// ── 1. Compter des occurrences ──</span>
+<span class="kw">const</span> fruits = [<span class="str">"mangue"</span>, <span class="str">"banane"</span>, <span class="str">"mangue"</span>, <span class="str">"kiwi"</span>, <span class="str">"banane"</span>];
+<span class="kw">const</span> compte = fruits.<span class="fn">reduce</span>((<span class="op">acc</span>, <span class="op">fruit</span>) => {
+  acc[fruit] = (acc[fruit] || <span class="num">0</span>) + <span class="num">1</span>;
+  <span class="kw">return</span> acc;
+}, {});
+<span class="cm">// → { mangue: 2, banane: 2, kiwi: 1 }</span>
+
+<span class="cm">// ── 2. Aplatir un tableau de tableaux ──</span>
+<span class="kw">const</span> nested = [[<span class="num">1</span>, <span class="num">2</span>], [<span class="num">3</span>, <span class="num">4</span>], [<span class="num">5</span>]];
+<span class="kw">const</span> plat   = nested.<span class="fn">reduce</span>((<span class="op">acc</span>, <span class="op">arr</span>) => [...acc, ...arr], []);
+<span class="cm">// → [1, 2, 3, 4, 5]</span>
+
+<span class="cm">// ── 3. Maximum d'un tableau ──</span>
+<span class="kw">const</span> max = [<span class="num">7</span>, <span class="num">2</span>, <span class="num">19</span>, <span class="num">4</span>].<span class="fn">reduce</span>((m, v) => v > m ? v : m, -Infinity);
+<span class="cm">// → 19</span>
+
+<span class="cm">// ── 4. Grouper par propriété ──</span>
+<span class="kw">const</span> étudiants = [
+  { nom: <span class="str">"Alice"</span>, classe: <span class="str">"L1"</span> },
+  { nom: <span class="str">"Bruno"</span>, classe: <span class="str">"L2"</span> },
+  { nom: <span class="str">"Chloé"</span>, classe: <span class="str">"L1"</span> },
+];
+<span class="kw">const</span> parClasse = étudiants.<span class="fn">reduce</span>((<span class="op">acc</span>, <span class="op">e</span>) => {
+  (<span class="op">acc</span>[e.classe] ||= []).<span class="fn">push</span>(e.nom);
+  <span class="kw">return</span> acc;
+}, {});
+<span class="cm">// → { L1: ["Alice","Chloé"], L2: ["Bruno"] }</span></pre>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>Toujours fournir la valeur initiale (2e argument de reduce). Sans elle, reduce() utilise le premier élément comme accumulateur, ce qui provoque une erreur sur un tableau vide et des bugs difficiles à détecter.</div>
+  </div>
+
+  <div class="label">Démo interactive</div>
+  <div class="demo">
+    <div class="demo-row">
+      <input id="r-input" value="5, 3, 8, 1, 9, 2" placeholder="nombres">
+      <select id="r-op">
+        <option value="sum">Somme</option>
+        <option value="max">Maximum</option>
+        <option value="min">Minimum</option>
+        <option value="prod">Produit</option>
+      </select>
+      <button onclick="runReduce()">Exécuter →</button>
+    </div>
+    <div class="demo-result" id="r-res">En attente d'exécution...</div>
+  </div>
+</section>
+
+<!-- ══ CHAPITRE 3 — FILTER & autres ══ -->
+<section class="chapter" id="filter">
+  <div class="chapter-num">CHAPITRE 03</div>
+  <h2 class="chapter-title"><code>filter()</code>, <code>find()</code> &amp; enchaînement</h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« filter(), find(), et findIndex() complètent le trio avec map() et reduce(). Et quand on les enchaîne, on peut résoudre des problèmes complexes en quelques lignes élégantes. »</em>
+  </p>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">filter()</div>
+      <ul>
+        <li>Retourne un <em>nouveau tableau</em></li>
+        <li>Contient uniquement les éléments où la fonction retourne <code>true</code></li>
+        <li>Tableau plus court ou égal à l'original</li>
+        <li>Ne modifie pas l'original</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">find() / findIndex()</div>
+      <ul>
+        <li>Retourne le <em>premier élément</em> correspondant</li>
+        <li><code>find()</code> → l'élément lui-même</li>
+        <li><code>findIndex()</code> → son index</li>
+        <li>Retourne <code>undefined</code> / <code>-1</code> si rien trouvé</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><span class="pre-label">javascript</span><span class="cm">// ── filter() ──</span>
+<span class="kw">const</span> nombres = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>];
+<span class="kw">const</span> pairs   = nombres.<span class="fn">filter</span>(n => n % <span class="num">2</span> === <span class="num">0</span>);   <span class="cm">// [2, 4, 6]</span>
+<span class="kw">const</span> grands  = nombres.<span class="fn">filter</span>(n => n > <span class="num">3</span>);          <span class="cm">// [4, 5, 6]</span>
+
+<span class="cm">// Filtrer des objets</span>
+<span class="kw">const</span> users = [
+  { nom: <span class="str">"Alice"</span>, actif: <span class="kw">true</span>  },
+  { nom: <span class="str">"Bob"</span>,   actif: <span class="kw">false</span> },
+  { nom: <span class="str">"Chloé"</span>, actif: <span class="kw">true</span>  },
+];
+<span class="kw">const</span> actifs = users.<span class="fn">filter</span>(u => u.actif);
+<span class="cm">// → [{ nom:"Alice" }, { nom:"Chloé" }]</span>
+
+<span class="cm">// ── find() et findIndex() ──</span>
+<span class="kw">const</span> trouvé      = users.<span class="fn">find</span>(u => u.nom === <span class="str">"Bob"</span>);
+<span class="kw">const</span> indexBob    = users.<span class="fn">findIndex</span>(u => u.nom === <span class="str">"Bob"</span>);
+<span class="cm">// → { nom:"Bob", actif:false } | 1</span></pre>
+
+  <div class="label">Enchaînement filter → map → reduce</div>
+  <div class="callout kane">
+    <span class="callout-icon">◆</span>
+    <div><strong>MR Kane :</strong> « L'élégance du JavaScript fonctionnel, c'est de pouvoir chaîner ces méthodes. Lisez-les de gauche à droite comme une phrase : "garde les livrés, extrais les prix, additionne-les". »</div>
+  </div>
+  <pre><span class="pre-label">javascript</span><span class="kw">const</span> commandes = [
+  { produit: <span class="str">"livre"</span>,   prix: <span class="num">20</span>, livré: <span class="kw">true</span>  },
+  { produit: <span class="str">"stylo"</span>,   prix: <span class="num">5</span>,  livré: <span class="kw">false</span> },
+  { produit: <span class="str">"cahier"</span>,  prix: <span class="num">12</span>, livré: <span class="kw">true</span>  },
+  { produit: <span class="str">"agenda"</span>,  prix: <span class="num">18</span>, livré: <span class="kw">false</span> },
+];
+
+<span class="kw">const</span> totalLivrés = commandes
+  .<span class="fn">filter</span>(c => c.livré)           <span class="cm">// 1. garder seulement les livrés</span>
+  .<span class="fn">map</span>(c => c.prix)               <span class="cm">// 2. extraire uniquement les prix</span>
+  .<span class="fn">reduce</span>((sum, p) => sum + p, <span class="num">0</span>); <span class="cm">// 3. additionner → 32</span>
+
+<span class="cm">// Étapes visibles :</span>
+<span class="cm">// filter → [livre(20), cahier(12)]</span>
+<span class="cm">// map    → [20, 12]</span>
+<span class="cm">// reduce → 32</span></pre>
+
+  <div class="label">Autres méthodes utiles à connaître</div>
+  <table>
+    <thead>
+      <tr><th>Méthode</th><th>Retourne</th><th>Usage typique</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>some()</td><td>boolean</td><td>Au moins un élément remplit la condition</td></tr>
+      <tr><td>every()</td><td>boolean</td><td>Tous les éléments remplissent la condition</td></tr>
+      <tr><td>includes()</td><td>boolean</td><td>Le tableau contient cette valeur</td></tr>
+      <tr><td>flat()</td><td>tableau</td><td>Aplatir les tableaux imbriqués</td></tr>
+      <tr><td>flatMap()</td><td>tableau</td><td>map() + flat() en une opération</td></tr>
+      <tr><td>sort()</td><td>tableau</td><td>Trier (attention : modifie l'original !)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ CHAPITRE 4 — PROPS ══ -->
+<section class="chapter" id="props">
+  <div class="chapter-num">CHAPITRE 04</div>
+  <h2 class="chapter-title">React — Les <code>props</code></h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« Les props, c'est comme les paramètres d'une fonction. On dit au composant : "voilà les données dont tu as besoin pour faire ton travail". Le composant les reçoit, les affiche — mais ne les modifie jamais. »</em>
+  </p>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ</span>
+    <div><strong>Règle fondamentale :</strong> Les props sont en <strong>lecture seule</strong>. Un composant enfant ne doit jamais modifier ses propres props. C'est la donnée du parent — elle lui appartient.</div>
+  </div>
+
+  <pre><span class="pre-label">react / jsx</span><span class="cm">// ── Composant parent ──</span>
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;Carte</span>
+      nom=<span class="str">"Alice"</span>
+      age={<span class="num">25</span>}
+      admin={<span class="kw">true</span>}
+      onClick={() => <span class="fn">alert</span>(<span class="str">"Bonjour !"</span>)}
+    <span class="tag">/&gt;</span>
+  );
+}
+
+<span class="cm">// ── Composant enfant — déstructuration des props ──</span>
+<span class="kw">function</span> <span class="fn">Carte</span>({ nom, age, admin, onClick }) {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div</span> className=<span class="str">"carte"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>{nom} ({age} ans)<span class="tag">&lt;/h2&gt;</span>
+      {admin && <span class="tag">&lt;span&gt;</span>⭐ Administrateur<span class="tag">&lt;/span&gt;</span>}
+      <span class="tag">&lt;button</span> onClick={onClick}<span class="tag">&gt;</span>Saluer<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// ── Valeurs par défaut avec defaultProps ou destructuration ──</span>
+<span class="kw">function</span> <span class="fn">Carte</span>({ nom = <span class="str">"Inconnu"</span>, age = <span class="num">0</span>, admin = <span class="kw">false</span> }) {
+  <span class="cm">// nom aura la valeur "Inconnu" si aucune prop n'est passée</span>
+}
+
+<span class="cm">// ── Prop spéciale : children ──</span>
+<span class="kw">function</span> <span class="fn">Boite</span>({ titre, children }) {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h3&gt;</span>{titre}<span class="tag">&lt;/h3&gt;</span>
+      {children}  <span class="cm">// tout ce qui est entre les balises</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// Utilisation de children</span>
+<span class="tag">&lt;Boite</span> titre=<span class="str">"Ma section"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Paragraphe 1<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Paragraphe 2<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/Boite&gt;</span></pre>
+
+  <div class="label">Le problème du prop drilling</div>
+  <div class="tree">
+    <div><span class="node-app">App</span> <span class="note">← possède la donnée user</span></div>
+    <div><span class="line">  └─</span> <span class="node-mid">Page</span> <span class="note">← reçoit user, le passe sans l'utiliser</span></div>
+    <div><span class="line">       └─</span> <span class="node-mid">Section</span> <span class="note">← reçoit user, le passe sans l'utiliser</span></div>
+    <div><span class="line">            └─</span> <span class="node-mid">Widget</span> <span class="note">← reçoit user, le passe sans l'utiliser</span></div>
+    <div><span class="line">                 └─</span> <span class="node-leaf">Avatar</span> <span class="note">← utilise enfin user.nom 🎯</span></div>
+  </div>
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>Quand une prop traverse 3 niveaux ou plus sans être utilisée, c'est du <strong>prop drilling</strong>. Le code devient difficile à maintenir. La solution : <strong>Context</strong> (chapitre 06).</div>
+  </div>
+</section>
+
+<!-- ══ CHAPITRE 5 — STATE ══ -->
+<section class="chapter" id="state">
+  <div class="chapter-num">CHAPITRE 05</div>
+  <h2 class="chapter-title">React — Le <code>state</code> (useState)</h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« Si les props sont les paramètres d'une fonction, le state est sa mémoire. C'est ce dont le composant a besoin de se souvenir entre chaque rendu : un compteur, un texte saisi, un menu ouvert ou fermé. »</em>
+  </p>
+
+  <pre><span class="pre-label">react / jsx</span><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Compteur</span>() {
+  <span class="cm">// [valeurActuelle, fonctionMàJ] = useState(valeurInitiale)</span>
+  <span class="kw">const</span> [compte, setCompte] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Compte actuel : {compte}<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;button</span> onClick={() => <span class="fn">setCompte</span>(compte + <span class="num">1</span>)}<span class="tag">&gt;</span>+<span class="tag">&lt;/button&gt;</span>
+      <span class="tag">&lt;button</span> onClick={() => <span class="fn">setCompte</span>(compte - <span class="num">1</span>)}<span class="tag">&gt;</span>-<span class="tag">&lt;/button&gt;</span>
+      <span class="tag">&lt;button</span> onClick={() => <span class="fn">setCompte</span>(<span class="num">0</span>)}<span class="tag">&gt;</span>Reset<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}</pre>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>Ne jamais modifier le state directement ! <code>compte++</code> ne déclenche pas de re-render. Toujours passer par <code>setCompte()</code> — c'est ce qui dit à React "quelque chose a changé, re-rends le composant".</div>
+  </div>
+
+  <div class="label">State avec objets et tableaux</div>
+  <pre><span class="pre-label">react / jsx</span><span class="cm">// ── State : objet ──</span>
+<span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>({ nom: <span class="str">""</span>, age: <span class="num">0</span>, actif: <span class="kw">true</span> });
+
+<span class="cm">// ❌ FAUX — mutation directe, React ne re-rend pas</span>
+user.nom = <span class="str">"Alice"</span>;
+
+<span class="cm">// ✅ CORRECT — nouveau objet avec spread operator</span>
+<span class="fn">setUser</span>({ ...user, nom: <span class="str">"Alice"</span> });
+
+<span class="cm">// ── State : tableau ──</span>
+<span class="kw">const</span> [items, setItems] = <span class="fn">useState</span>([]);
+
+<span class="cm">// Ajouter un élément</span>
+<span class="fn">setItems</span>([...items, nouvelItem]);
+
+<span class="cm">// Supprimer à un index</span>
+<span class="fn">setItems</span>(items.<span class="fn">filter</span>((_, i) => i !== indexÀSupprimer));
+
+<span class="cm">// Modifier un élément</span>
+<span class="fn">setItems</span>(items.<span class="fn">map</span>((item, i) => i === indexCible ? { ...item, ...modifs } : item));
+
+<span class="cm">// ── Fonction de mise à jour (forme sûre pour calculs basés sur ancien state) ──</span>
+<span class="fn">setCompte</span>(prev => prev + <span class="num">1</span>); <span class="cm">// toujours à jour, même en React asynchrone</span></pre>
+
+  <div class="label">Props vs State — tableau comparatif</div>
+  <table>
+    <thead><tr><th>Caractéristique</th><th>Props</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Origine</td><td>Vient du parent</td><td>Défini dans le composant</td></tr>
+      <tr><td>Modifiable par l'enfant</td><td>Non (lecture seule)</td><td>Oui (via setter)</td></tr>
+      <tr><td>Déclenche un re-render</td><td>Oui (si le parent change)</td><td>Oui (via setter)</td></tr>
+      <tr><td>Analogie</td><td>Paramètre de fonction</td><td>Variable locale persistante</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ CHAPITRE 6 — CONTEXT ══ -->
+<section class="chapter" id="context">
+  <div class="chapter-num">CHAPITRE 06</div>
+  <h2 class="chapter-title">React — <code>Context</code></h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« Context, c'est comme une émission radio. L'App est la station émettrice, et n'importe quel composant dans l'arbre peut capter le signal — sans que les composants intermédiaires aient besoin de "faire passer" quoi que ce soit. »</em>
+  </p>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Créer le context</strong> avec <code>createContext()</code> — souvent dans un fichier dédié <code>ThemeContext.js</code></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Envelopper</strong> les composants concernés dans le <code>Provider</code> et lui passer la valeur à partager</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Consommer</strong> la valeur n'importe où dans l'arbre avec <code>useContext()</code></div></div>
+  </div>
+
+  <pre><span class="pre-label">react / jsx</span><span class="cm">// ── fichier ThemeContext.js ──</span>
+<span class="kw">import</span> { createContext, useContext, useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cm">// 1. Création (valeur par défaut si aucun Provider trouvé)</span>
+<span class="kw">export const</span> ThemeContext = <span class="fn">createContext</span>({
+  theme: <span class="str">'clair'</span>,
+  toggleTheme: () => {}
+});
+
+<span class="cm">// Hook personnalisé — bonne pratique de MR Kane</span>
+<span class="kw">export function</span> <span class="fn">useTheme</span>() {
+  <span class="kw">return</span> <span class="fn">useContext</span>(ThemeContext);
+}
+
+<span class="cm">// ── fichier App.jsx ──</span>
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">const</span> [theme, setTheme] = <span class="fn">useState</span>(<span class="str">'clair'</span>);
+  <span class="kw">const</span> toggleTheme = () =>
+    <span class="fn">setTheme</span>(t => t === <span class="str">'clair'</span> ? <span class="str">'sombre'</span> : <span class="str">'clair'</span>);
+
+  <span class="kw">return</span> (
+    <span class="cm">// 2. Provider — enveloppe TOUTE l'application</span>
+    <span class="tag">&lt;ThemeContext.Provider</span> value={{ theme, toggleTheme }}<span class="tag">&gt;</span>
+      <span class="tag">&lt;Page</span> <span class="tag">/&gt;</span>
+    <span class="tag">&lt;/ThemeContext.Provider&gt;</span>
+  );
+}
+
+<span class="cm">// ── n'importe quel composant, peu importe la profondeur ──</span>
+<span class="kw">function</span> <span class="fn">BoutonTheme</span>() {
+  <span class="cm">// 3. Consommer — direct, sans props</span>
+  <span class="kw">const</span> { theme, toggleTheme } = <span class="fn">useTheme</span>();
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;button</span> onClick={toggleTheme}<span class="tag">&gt;</span>
+      Thème : {theme}
+    <span class="tag">&lt;/button&gt;</span>
+  );
+}</pre>
+
+  <div class="label">Contextes multiples</div>
+  <pre><span class="pre-label">react / jsx</span><span class="cm">// Mieux vaut plusieurs petits contextes qu'un seul géant</span>
+<span class="tag">&lt;AuthContext.Provider</span> value={auth}<span class="tag">&gt;</span>
+  <span class="tag">&lt;ThemeContext.Provider</span> value={theme}<span class="tag">&gt;</span>
+    <span class="tag">&lt;LangueContext.Provider</span> value={langue}<span class="tag">&gt;</span>
+      <span class="tag">&lt;App</span> <span class="tag">/&gt;</span>
+    <span class="tag">&lt;/LangueContext.Provider&gt;</span>
+  <span class="tag">&lt;/ThemeContext.Provider&gt;</span>
+<span class="tag">&lt;/AuthContext.Provider&gt;</span></pre>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Quand utiliser Props</div>
+      <ul>
+        <li>Données sur 1–2 niveaux</li>
+        <li>Composant réutilisable dans d'autres projets</li>
+        <li>Relation parent→enfant évidente</li>
+        <li>Performance critique (pas de re-render global)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Quand utiliser Context</div>
+      <ul>
+        <li>Thème clair/sombre</li>
+        <li>Utilisateur connecté (auth)</li>
+        <li>Langue / internationalisation</li>
+        <li>Panier d'achat global</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>Context re-render <em>tous</em> ses consommateurs à chaque changement de valeur. Pour éviter des re-renders inutiles, mémoïsez la valeur avec <code>useMemo()</code> ou séparez vos contextes par domaine.</div>
+  </div>
+</section>
+
+<!-- ══ CHAPITRE 7 — LOCALSTORAGE ══ -->
+<section class="chapter" id="localstorage">
+  <div class="chapter-num">CHAPITRE 07</div>
+  <h2 class="chapter-title"><code>localStorage</code></h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« localStorage, c'est un petit carnet que le navigateur conserve pour chaque site web. Même si vous fermez l'onglet, redémarrez l'ordinateur — le carnet est toujours là à votre retour. »</em>
+  </p>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Caractéristiques</div>
+      <ul>
+        <li>Persistant (survit à la fermeture)</li>
+        <li>~5MB par domaine</li>
+        <li>Clé-valeur uniquement (strings)</li>
+        <li>Synchrone</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">À NE PAS stocker</div>
+      <ul>
+        <li>Mots de passe</li>
+        <li>Tokens JWT sensibles</li>
+        <li>Données personnelles importantes</li>
+        <li>Données > 5MB</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="label">Les 4 opérations essentielles</div>
+  <pre><span class="pre-label">javascript</span><span class="cm">// 1. Écrire</span>
+localStorage.<span class="fn">setItem</span>(<span class="str">'clé'</span>, <span class="str">'valeur'</span>);
+
+<span class="cm">// 2. Lire</span>
+<span class="kw">const</span> val = localStorage.<span class="fn">getItem</span>(<span class="str">'clé'</span>); <span class="cm">// null si inexistante</span>
+
+<span class="cm">// 3. Supprimer une entrée</span>
+localStorage.<span class="fn">removeItem</span>(<span class="str">'clé'</span>);
+
+<span class="cm">// 4. Tout vider</span>
+localStorage.<span class="fn">clear</span>();
+
+<span class="cm">// Compter les entrées</span>
+localStorage.length;
+
+<span class="cm">// Obtenir la clé par index</span>
+localStorage.<span class="fn">key</span>(<span class="num">0</span>); <span class="cm">// première clé</span></pre>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ</span>
+    <div>localStorage ne stocke que des chaînes de caractères. Pour les objets et tableaux, utilisez <code>JSON.stringify()</code> pour sauvegarder et <code>JSON.parse()</code> pour récupérer.</div>
+  </div>
+
+  <pre><span class="pre-label">javascript</span><span class="cm">// ── Stocker un objet ──</span>
+<span class="kw">const</span> préférences = { thème: <span class="str">"sombre"</span>, langue: <span class="str">"fr"</span>, taille: <span class="num">16</span> };
+localStorage.<span class="fn">setItem</span>(<span class="str">'prefs'</span>, JSON.<span class="fn">stringify</span>(préférences));
+
+<span class="cm">// ── Récupérer l'objet ──</span>
+<span class="kw">const</span> prefs = JSON.<span class="fn">parse</span>(localStorage.<span class="fn">getItem</span>(<span class="str">'prefs'</span>));
+<span class="cm">// → { thème: "sombre", langue: "fr", taille: 16 }</span>
+
+<span class="cm">// ── Lire avec valeur par défaut (si clé absente) ──</span>
+<span class="kw">const</span> data = JSON.<span class="fn">parse</span>(localStorage.<span class="fn">getItem</span>(<span class="str">'prefs'</span>) || <span class="str">'null'</span>) || {};
+
+<span class="cm">// ── Stocker un tableau (ex: historique) ──</span>
+<span class="kw">const</span> historique = [<span class="str">"Accueil"</span>, <span class="str">"Produits"</span>, <span class="str">"Panier"</span>];
+localStorage.<span class="fn">setItem</span>(<span class="str">'nav'</span>, JSON.<span class="fn">stringify</span>(historique));</pre>
+
+  <div class="label">Pattern React — synchroniser state ↔ localStorage</div>
+  <pre><span class="pre-label">react / jsx</span><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Préférences</span>() {
+  <span class="cm">// Initialiser depuis localStorage, sinon valeur par défaut</span>
+  <span class="kw">const</span> [thème, setThème] = <span class="fn">useState</span>(() => {
+    <span class="kw">const</span> saved = localStorage.<span class="fn">getItem</span>(<span class="str">'thème'</span>);
+    <span class="kw">return</span> saved || <span class="str">'clair'</span>;
+  });
+
+  <span class="kw">const</span> <span class="fn">changerThème</span> = (nouveauThème) => {
+    <span class="fn">setThème</span>(nouveauThème);
+    localStorage.<span class="fn">setItem</span>(<span class="str">'thème'</span>, nouveauThème); <span class="cm">// synchro immédiate</span>
+  };
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Thème : {thème}<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;button</span> onClick={() => <span class="fn">changerThème</span>(<span class="str">'sombre'</span>)}<span class="tag">&gt;</span>Sombre<span class="tag">&lt;/button&gt;</span>
+      <span class="tag">&lt;button</span> onClick={() => <span class="fn">changerThème</span>(<span class="str">'clair'</span>)}<span class="tag">&gt;</span>Clair<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// ── Hook réutilisable (recommandé par MR Kane) ──</span>
+<span class="kw">function</span> <span class="fn">useLocalStorage</span>(clé, valeurParDéfaut) {
+  <span class="kw">const</span> [valeur, setValeur] = <span class="fn">useState</span>(() => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> item = localStorage.<span class="fn">getItem</span>(clé);
+      <span class="kw">return</span> item ? JSON.<span class="fn">parse</span>(item) : valeurParDéfaut;
+    } <span class="kw">catch</span> {
+      <span class="kw">return</span> valeurParDéfaut;
+    }
+  });
+
+  <span class="kw">const</span> <span class="fn">sauvegarder</span> = (nouvelleValeur) => {
+    <span class="fn">setValeur</span>(nouvelleValeur);
+    localStorage.<span class="fn">setItem</span>(clé, JSON.<span class="fn">stringify</span>(nouvelleValeur));
+  };
+
+  <span class="kw">return</span> [valeur, sauvegarder];
+}
+
+<span class="cm">// Utilisation du hook partout dans l'application</span>
+<span class="kw">const</span> [pseudo, setPseudo] = <span class="fn">useLocalStorage</span>(<span class="str">'pseudo'</span>, <span class="str">''</span>);
+<span class="kw">const</span> [panier, setPanier] = <span class="fn">useLocalStorage</span>(<span class="str">'panier'</span>, []);</pre>
+
+  <div class="label">localStorage vs sessionStorage vs cookie</div>
+  <table>
+    <thead><tr><th>Stockage</th><th>Persistance</th><th>Accès serveur</th><th>Taille</th></tr></thead>
+    <tbody>
+      <tr><td>localStorage</td><td>Permanent</td><td>Non</td><td>~5MB</td></tr>
+      <tr><td>sessionStorage</td><td>Onglet fermé</td><td>Non</td><td>~5MB</td></tr>
+      <tr><td>Cookie</td><td>Configurable</td><td>Oui</td><td>~4KB</td></tr>
+    </tbody>
+  </table>
+
+  <div class="label">Démo interactive — stockage réel dans ce navigateur</div>
+  <div class="demo">
+    <div class="demo-row">
+      <input id="ls-k" placeholder="clé" value="cours_mr_kane" style="flex:1;">
+      <input id="ls-v" placeholder="valeur" value="JavaScript & React" style="flex:2;">
+    </div>
+    <div class="demo-row">
+      <button onclick="lsSet()">setItem</button>
+      <button onclick="lsGet()">getItem</button>
+      <button onclick="lsRemove()">removeItem</button>
+      <button onclick="lsList()">Voir tout</button>
+      <button onclick="lsClear()" style="border-color:rgba(248,113,113,0.3);color:#f87171;background:rgba(248,113,113,0.08);">clear()</button>
+    </div>
+    <div class="demo-result" id="ls-res">En attente...</div>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-icon">✓</span>
+    <div>Pour inspecter localStorage dans le navigateur : ouvrez les DevTools (F12) → onglet <strong>Application</strong> → <strong>Local Storage</strong>. Vous pouvez y voir, modifier et supprimer toutes les entrées.</div>
+  </div>
+</section>
+
+</main>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<footer class="footer">
+  <div style="margin-bottom:0.75rem;font-size:16px;font-family:'Fraunces',serif;font-weight:600;color:#fff;">
+    Support réalisé par <strong>MR Kane</strong>
+  </div>
+  <div style="margin-bottom:0.5rem;">
+    JavaScript Fondamentaux &amp; React — Tous chapitres couverts
+  </div>
+  <div style="color:#4a4a52;">
+    // map() · reduce() · filter() · Props · State · Context · localStorage
+  </div>
+</footer>
+
+<script>
+// ── NAV ACTIVE ──
+document.querySelectorAll('.toc-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.toc-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('.chapter');
+  const btns = document.querySelectorAll('.toc-btn');
+  let current = 0;
+  sections.forEach((s, i) => {
+    if (window.scrollY >= s.offsetTop - 100) current = i;
+  });
+  btns.forEach(b => b.classList.remove('active'));
+  if (btns[current]) btns[current].classList.add('active');
+});
+
+// ── REDUCE VISUALIZATION ──
+(function() {
+  const arr = [1, 2, 3, 4]; let acc = 0;
+  let html = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;background:#111113;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem 1.25rem;line-height:2.2;">';
+  html += '<div style="color:#4a4a52;margin-bottom:4px;">départ : acc = 0</div>';
+  arr.forEach((v, i) => {
+    const prev = acc; acc += v;
+    html += `<div><span style="color:#c084fc">acc</span>(${prev}) + <span style="color:#f9a825">val</span>(${v}) = <span style="color:#6fcf97;font-weight:600">${acc}</span></div>`;
+  });
+  html += `<div style="margin-top:8px;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;color:#e8a84c;font-weight:600;">→ résultat : ${acc}</div>`;
+  html += '</div>';
+  const el = document.getElementById('reduce-viz');
+  if (el) el.innerHTML = html;
+})();
+
+// ── MAP DEMO ──
+function runMap() {
+  const nums = document.getElementById('m-input').value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x));
+  const op = document.getElementById('m-op').value;
+  let res, label;
+  if (op === 'x2')    { res = nums.map(n => n * 2);    label = 'n × 2'; }
+  else if (op === 'sq')    { res = nums.map(n => n * n);    label = 'n²'; }
+  else if (op === 'half')  { res = nums.map(n => n / 2);    label = 'n ÷ 2'; }
+  else if (op === 'plus5') { res = nums.map(n => n + 5);    label = 'n + 5'; }
+  else { res = nums.map(n => '"' + n + '"'); label = '→ string'; }
+  document.getElementById('m-res').textContent =
+    'Entrée    : [' + nums.join(', ') + ']\nOpération : ' + label +
+    '\nSortie    : [' + res.join(', ') + ']\n\n' + nums.length + ' éléments → ' + res.length + ' éléments';
+}
+
+// ── REDUCE DEMO ──
+function runReduce() {
+  const nums = document.getElementById('r-input').value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x));
+  const op = document.getElementById('r-op').value;
+  let res, steps = '', acc;
+  if (op === 'sum') {
+    acc = 0; steps = nums.map(v => { const p=acc; acc+=v; return `${p} + ${v} = ${acc}`; }).join('\n');
+  } else if (op === 'max') {
+    acc = -Infinity; steps = nums.map(v => { const p=acc; acc=Math.max(acc,v); return `max(${p===-Infinity?'-∞':p}, ${v}) = ${acc}`; }).join('\n');
+  } else if (op === 'min') {
+    acc = Infinity; steps = nums.map(v => { const p=acc; acc=Math.min(acc,v); return `min(${p===Infinity?'+∞':p}, ${v}) = ${acc}`; }).join('\n');
+  } else {
+    acc = 1; steps = nums.map(v => { const p=acc; acc*=v; return `${p} × ${v} = ${acc}`; }).join('\n');
+  }
+  document.getElementById('r-res').textContent = steps + '\n\n→ résultat final : ' + acc;
+}
+
+// ── LOCALSTORAGE DEMO ──
+function lsSet() {
+  const k = document.getElementById('ls-k').value.trim();
+  const v = document.getElementById('ls-v').value;
+  if (!k) { document.getElementById('ls-res').textContent = '⚠ Entrez une clé.'; return; }
+  localStorage.setItem(k, v);
+  document.getElementById('ls-res').textContent = `✓ setItem("${k}", "${v}")\n\nValeur sauvegardée dans ce navigateur.`;
+}
+function lsGet() {
+  const k = document.getElementById('ls-k').value.trim();
+  const v = localStorage.getItem(k);
+  document.getElementById('ls-res').textContent = v !== null
+    ? `getItem("${k}") → "${v}"`
+    : `getItem("${k}") → null  (clé introuvable)`;
+}
+function lsRemove() {
+  const k = document.getElementById('ls-k').value.trim();
+  localStorage.removeItem(k);
+  document.getElementById('ls-res').textContent = `✓ removeItem("${k}") — clé supprimée.`;
+}
+function lsList() {
+  if (!localStorage.length) { document.getElementById('ls-res').textContent = 'localStorage est vide.'; return; }
+  let out = `${localStorage.length} entrée(s) dans localStorage :\n\n`;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    out += `"${k}" → "${localStorage.getItem(k)}"\n`;
+  }
+  document.getElementById('ls-res').textContent = out;
+}
+function lsClear() {
+  localStorage.clear();
+  document.getElementById('ls-res').textContent = '✓ localStorage.clear() — tout supprimé.';
+}
+</script>
+</body>
+</html>
