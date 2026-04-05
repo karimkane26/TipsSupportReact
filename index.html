@@ -400,6 +400,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
     <a class="toc-btn" href="#state">05 — State</a>
     <a class="toc-btn" href="#context">06 — Context</a>
     <a class="toc-btn" href="#localstorage">07 — localStorage</a>
+    <a class="toc-btn" href="#spread">08 — Spread (...)</a>
   </div>
 </nav>
 
@@ -1032,6 +1033,124 @@ localStorage.<span class="fn">setItem</span>(<span class="str">'nav'</span>, JSO
   </div>
 </section>
 
+<!-- ══ CHAPITRE 8 — SPREAD OPERATOR ══ -->
+<section class="chapter" id="spread">
+  <div class="chapter-num">CHAPITRE 08</div>
+  <h2 class="chapter-title">Le <code>...</code> — Spread Operator</h2>
+  <p class="chapter-intro">
+    <strong>MR Kane</strong> : <em>« Les trois points <code>...</code> sont une des syntaxes les plus utilisées en JavaScript moderne et en React. Ils servent à <strong>copier</strong> des données, à <strong>fusionner</strong> des objets ou tableaux, et à <strong>transmettre</strong> des éléments sans tout réécrire. »</em>
+  </p>
+
+  <!-- ── Principe de base ── -->
+  <div class="label">Le principe : déplier un tableau ou un objet</div>
+  <pre><span class="pre-label">javascript</span><span class="cm">// Imagine un tableau comme une boîte fermée.
+// Le spread "...arr" OUVRE la boîte et pose chaque élément à plat.</span>
+
+<span class="kw">const</span> fruits = [<span class="str">"pomme"</span>, <span class="str">"banane"</span>, <span class="str">"cerise"</span>];
+
+<span class="cm">// Sans spread — on insère le tableau lui-même (une boîte dans une boîte)</span>
+<span class="kw">const</span> mauvais = [fruits, <span class="str">"kiwi"</span>];
+<span class="cm">// Résultat : [ ["pomme","banane","cerise"], "kiwi" ]  ← tableau imbriqué !</span>
+
+<span class="cm">// Avec spread — on déplie les éléments</span>
+<span class="kw">const</span> bon = [...fruits, <span class="str">"kiwi"</span>];
+<span class="cm">// Résultat : ["pomme","banane","cerise","kiwi"]  ← tableau plat ✅</span></pre>
+
+  <!-- ── Copier un tableau ── -->
+  <div class="label">Copier un tableau (sans le modifier)</div>
+  <pre><span class="pre-label">javascript</span><span class="kw">const</span> original = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+
+<span class="cm">// ❌ FAUX — copie par référence : modifier "copie" modifie aussi "original" !</span>
+<span class="kw">const</span> copie = original;
+copie.<span class="fn">push</span>(<span class="num">4</span>);
+<span class="cm">// original vaut maintenant [1, 2, 3, 4] — SURPRISE !</span>
+
+<span class="cm">// ✅ CORRECT avec spread — copie indépendante</span>
+<span class="kw">const</span> vraieCopie = [...original];
+vraieCopie.<span class="fn">push</span>(<span class="num">4</span>);
+<span class="cm">// original reste [1, 2, 3] — pas touché ✅</span></pre>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ</span>
+    <div><code>[...arr]</code> crée un <strong>nouveau tableau</strong> avec les mêmes valeurs. C'est une copie de surface (<em>shallow copy</em>) : les valeurs primitives sont copiées, mais les objets imbriqués sont toujours partagés.</div>
+  </div>
+
+  <!-- ── Fusionner des tableaux ── -->
+  <div class="label">Fusionner deux tableaux</div>
+  <pre><span class="pre-label">javascript</span><span class="kw">const</span> legumes = [<span class="str">"carotte"</span>, <span class="str">"brocoli"</span>];
+<span class="kw">const</span> proteines = [<span class="str">"poulet"</span>, <span class="str">"oeuf"</span>];
+
+<span class="cm">// Combiner les deux en un seul tableau</span>
+<span class="kw">const</span> repas = [...legumes, ...proteines];
+<span class="cm">// ["carotte","brocoli","poulet","oeuf"]</span>
+
+<span class="cm">// On peut aussi ajouter des éléments autour</span>
+<span class="kw">const</span> repasComplet = [<span class="str">"riz"</span>, ...legumes, ...proteines, <span class="str">"dessert"</span>];
+<span class="cm">// ["riz","carotte","brocoli","poulet","oeuf","dessert"]</span></pre>
+
+  <!-- ── Objets ── -->
+  <div class="label">Copier et fusionner des objets</div>
+  <pre><span class="pre-label">javascript</span><span class="kw">const</span> utilisateur = { nom: <span class="str">"Alice"</span>, age: <span class="num">25</span> };
+
+<span class="cm">// Copier un objet</span>
+<span class="kw">const</span> copieUser = { ...utilisateur };
+<span class="cm">// { nom: "Alice", age: 25 }  — copie indépendante</span>
+
+<span class="cm">// Copier ET modifier une propriété</span>
+<span class="kw">const</span> userModifie = { ...utilisateur, age: <span class="num">26</span> };
+<span class="cm">// { nom: "Alice", age: 26 }  — "age" est écrasé par la nouvelle valeur</span>
+
+<span class="cm">// Fusionner deux objets (si clé identique, le dernier gagne)</span>
+<span class="kw">const</span> adresse = { ville: <span class="str">"Paris"</span>, pays: <span class="str">"France"</span> };
+<span class="kw">const</span> profil = { ...utilisateur, ...adresse };
+<span class="cm">// { nom: "Alice", age: 25, ville: "Paris", pays: "France" }</span></pre>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <div>L'ordre compte ! <code>{ ...a, ...b }</code> : si <code>a</code> et <code>b</code> ont la même clé, la valeur de <code>b</code> écrase celle de <code>a</code>. Mettez toujours en dernier ce qui doit "gagner".</div>
+  </div>
+
+  <!-- ── React / useState ── -->
+  <div class="label">Pourquoi c'est indispensable en React (useState)</div>
+  <pre><span class="pre-label">react / jsx</span><span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>({ nom: <span class="str">"Alice"</span>, age: <span class="num">25</span>, actif: <span class="kw">true</span> });
+
+<span class="cm">// ❌ INTERDIT — on modifie directement l'objet du state</span>
+<span class="cm">// React ne voit pas le changement → pas de re-render !</span>
+user.age = <span class="num">26</span>;
+<span class="fn">setUser</span>(user); <span class="cm">// ❌</span>
+
+<span class="cm">// ✅ CORRECT — on crée un NOUVEL objet avec spread</span>
+<span class="cm">// React voit un nouvel objet → re-render déclenché ✅</span>
+<span class="fn">setUser</span>({ ...user, age: <span class="num">26</span> });
+<span class="cm">// Équivaut à : { nom: "Alice", age: 26, actif: true }
+//              ↑ gardées      ↑ modifiée  ↑ gardée</span>
+
+<span class="cm">// ── State : tableau — ajouter un élément ──</span>
+<span class="kw">const</span> [taches, setTaches] = <span class="fn">useState</span>([<span class="str">"Coder"</span>, <span class="str">"Tester"</span>]);
+
+<span class="fn">setTaches</span>([...taches, <span class="str">"Déployer"</span>]);
+<span class="cm">// ["Coder","Tester","Déployer"]  — nouveau tableau ✅</span></pre>
+
+  <div class="callout kane">
+    <span class="callout-icon">★</span>
+    <div><strong>La règle d'or de React :</strong> le state doit toujours être remplacé par un <em>nouvel</em> objet ou tableau, jamais muté directement. Le spread <code>...</code> est la façon la plus simple de respecter cette règle — on garde tout ce qui existait, et on change seulement ce qu'on veut.</div>
+  </div>
+
+  <!-- ── Tableau récap ── -->
+  <div class="label">Résumé — ce que <code>...</code> fait selon le contexte</div>
+  <table>
+    <thead><tr><th>Syntaxe</th><th>Ce que ça fait</th><th>Exemple</th></tr></thead>
+    <tbody>
+      <tr><td><code>[...arr]</code></td><td>Copie un tableau</td><td><code>[...fruits]</code></td></tr>
+      <tr><td><code>[...a, ...b]</code></td><td>Fusionne deux tableaux</td><td><code>[...legumes, ...proteines]</code></td></tr>
+      <tr><td><code>[...arr, x]</code></td><td>Ajoute un élément à la fin</td><td><code>[...taches, "nouvelle"]</code></td></tr>
+      <tr><td><code>{...obj}</code></td><td>Copie un objet</td><td><code>{...user}</code></td></tr>
+      <tr><td><code>{...obj, clé: val}</code></td><td>Copie et modifie une propriété</td><td><code>{...user, age: 26}</code></td></tr>
+      <tr><td><code>{...a, ...b}</code></td><td>Fusionne deux objets</td><td><code>{...user, ...adresse}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
 </main>
 
 <!-- ════════════════════ FOOTER ════════════════════ -->
@@ -1043,7 +1162,7 @@ localStorage.<span class="fn">setItem</span>(<span class="str">'nav'</span>, JSO
     JavaScript Fondamentaux &amp; React — Tous chapitres couverts
   </div>
   <div style="color:#4a4a52;">
-    // map() · reduce() · filter() · Props · State · Context · localStorage
+    // map() · reduce() · filter() · Props · State · Context · localStorage · Spread (...)
   </div>
 </footer>
 
